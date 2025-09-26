@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Employee Manager</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <button id="themeToggle" style="margin-bottom: 20px;">Theme</button>
+
+  <div class="container">
+    <h1>Employee Manager</h1>
+
+    <form id="addForm" method="POST" action="/employees">
+      <input type="text" name="name" placeholder="Employee Name" required>
+      <input type="text" name="id" placeholder="Employee ID" required>
+      <button type="submit">Add Employee</button>
+    </form>
+
+    <h2>Employees List</h2>
+    <ul id="employeeList"></ul>
+  </div>
+
+  <script>
+    async function loadEmployees() {
+      const res = await fetch('/employees');
+      const employees = await res.json();
+      const list = document.getElementById('employeeList');
+      list.innerHTML = '';
+      employees.forEach(emp => {
+        const li = document.createElement('li');
+        li.textContent = `ID: ${emp.id}, Name: ${emp.name}`;
+        
+        const removeForm = document.createElement('form');
+        removeForm.method = 'POST';
+        removeForm.action = '/employees/remove';
+        removeForm.style.display = 'inline';
+
+        const hiddenInput = document.createElement('input');
+        hiddenInput.type = 'hidden';
+        hiddenInput.name = 'id';
+        hiddenInput.value = emp.id;
+
+        const removeButton = document.createElement('button');
+        removeButton.textContent = 'Remove';
+
+        removeForm.appendChild(hiddenInput);
+        removeForm.appendChild(removeButton);
+        li.appendChild(removeForm);
+
+        list.appendChild(li);
+      });
+    }
+themeToggle.addEventListener('click', () => {
+  document.body.classList.toggle('dark');
+  document.body.classList.toggle('light');
+  // Save preference in localStorage
+  localStorage.setItem('theme', document.body.classList.contains('dark') ? 'dark' : 'light');
+});
+    // Load employees on page load
+    loadEmployees();
+  </script>
+</body>
+</html>
